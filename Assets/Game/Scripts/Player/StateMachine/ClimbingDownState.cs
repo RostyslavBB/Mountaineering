@@ -10,6 +10,8 @@ public class ClimbingDownState : ClimbingState
     {
     }
 
+    protected override float StaminaCostPerSecond => Stamina.ClimbDownCost;
+
     public override void Enter()
     {
         base.Enter();
@@ -27,6 +29,8 @@ public class ClimbingDownState : ClimbingState
     public override void Update()
     {
         if (TryStandOnGround()) return;
+
+        if (TryFallFromExhaustion()) return;
 
         if (TryClimbUp()) return;
 

@@ -37,6 +37,22 @@ public abstract class ClimbingState : PlayerState
     {
     }
 
+    // Скільки стаміни за секунду коштує цей стан на стіні.
+    protected abstract float StaminaCostPerSecond { get; }
+
+    // Витрачає стаміну за час на стіні. Якщо вона скінчилась — гравець відпускає стіну й падає.
+    // Знову вчепитися можна лише після відновлення на землі (див. PlayerStamina.CanClimb).
+    protected bool TryFallFromExhaustion()
+    {
+        Stamina.Consume(StaminaCostPerSecond * UnityEngine.Time.deltaTime);
+
+        if (Stamina.CanClimb) return false;
+
+        ChangeToIdleState();
+
+        return true;
+    }
+
     // Гравець доліз до самого верху стіни й тисне вгору — вилазить на блок.
     protected bool TryClimbOntoLedge()
     {

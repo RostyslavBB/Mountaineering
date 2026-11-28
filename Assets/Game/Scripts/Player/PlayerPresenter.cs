@@ -38,6 +38,8 @@ public class PlayerPresenter
         _stateMachine.Update();
 
         UpdateGroundedAnimation();
+
+        UpdateStamina();
     }
 
     public void FixedUpdate()
@@ -52,5 +54,28 @@ public class PlayerPresenter
             : _airTime + UnityEngine.Time.deltaTime;
 
         _animatorController.SetGrounded(_airTime < FallAnimationDelay);
+    }
+
+    // Стаміна відновлюється лише на землі, коли гравець стоїть або йде.
+    // Біг, стрибок і стіна її тільки витрачають.
+    private void UpdateStamina()
+    {
+        if (_view.IsGrounded)
+        {
+            float deltaTime = UnityEngine.Time.deltaTime;
+
+            switch (_stateMachine.CurrentState)
+            {
+                case IdleState:
+                    _stamina.Regenerate(_stamina.IdleRegen * deltaTime);
+                    break;
+
+                case WalkingState:
+                    _stamina.Regenerate(_stamina.WalkRegen * deltaTime);
+                    break;
+            }
+        }
+
+        _animatorController.SetExhausted(_stamina.IsExhausted);
     }
 }

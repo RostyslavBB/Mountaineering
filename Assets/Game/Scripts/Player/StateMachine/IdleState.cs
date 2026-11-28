@@ -1,5 +1,3 @@
-using UnityEngine;
-
 public class IdleState : PlayerState
 {
     public IdleState(
@@ -34,8 +32,5 @@ public class IdleState : PlayerState
 
     public override void FixedUpdate()
     {
-        Stamina.Regenerate(10f * Time.fixedDeltaTime);
-
-        Debug.Log(Stamina.CurrentStamina);
     }
 }

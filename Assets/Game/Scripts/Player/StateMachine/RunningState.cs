@@ -41,15 +41,14 @@ public class RunningState : PlayerState
 
     public override void FixedUpdate()
     {
-        float staminaCost = 50f * Time.fixedDeltaTime;
+        Stamina.Consume(Stamina.RunCost * Time.fixedDeltaTime);
 
-        if (!Stamina.TryConsumeStamina(staminaCost))
+        // Стаміна скінчилась — переходимо на ходьбу, бігти можна буде після відновлення.
+        if (!Stamina.CanSprint)
         {
             ChangeToWalkingState();
             return;
         }
-
-        Debug.Log(Stamina.CurrentStamina);
 
         View.Move(Model.SprintSpeed);
 

@@ -34,7 +34,7 @@ public class WalkingState : PlayerState
 
     public override void FixedUpdate()
     {
-        View.Move(Model.MoveSpeed);
+        View.Move(Model.MoveSpeed * Stamina.MoveMultiplier);
 
         AnimatorController.SetDirection(View.HorizontalInput);
     }

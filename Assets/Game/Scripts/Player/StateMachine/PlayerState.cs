@@ -103,7 +103,7 @@ public abstract class PlayerState : IPlayerState
     {
         if (View.HorizontalInput != 0
             && View.IsRunning
-            && Stamina.HasStamina)
+            && Stamina.CanSprint)
         {
             ChangeToRunningState();
             return true;
@@ -115,7 +115,8 @@ public abstract class PlayerState : IPlayerState
     protected bool TryJump()
     {
         if (View.ConsumeJumpRequest()
-            && (View.IsGrounded || View.CanClimb))
+            && (View.IsGrounded || View.CanClimb)
+            && Stamina.TryConsumeJump())
         {
             ChangeToJumpingState();
 
@@ -141,7 +142,8 @@ public abstract class PlayerState : IPlayerState
     {
         if (StateMachine.CurrentState is not ClimbingUpState
             && View.VerticalInput > 0.1f
-            && View.ClimbUpSpeed > 0)
+            && View.ClimbUpSpeed > 0
+            && Stamina.CanClimb)
         {
             ChangeToClimbingUpState();
 
@@ -155,7 +157,8 @@ public abstract class PlayerState : IPlayerState
     {
         if (StateMachine.CurrentState is not ClimbingDownState
             && View.VerticalInput < -0.1f
-            && !View.IsGrounded)
+            && !View.IsGrounded
+            && Stamina.CanClimb)
         {
             ChangeToClimbingDownState();
 

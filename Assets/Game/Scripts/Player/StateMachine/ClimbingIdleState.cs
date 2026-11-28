@@ -10,6 +10,8 @@ public class ClimbingIdleState : ClimbingState
     {
     }
 
+    protected override float StaminaCostPerSecond => Stamina.ClimbHoldCost;
+
     public override void Enter()
     {
         base.Enter();
@@ -27,6 +29,8 @@ public class ClimbingIdleState : ClimbingState
         if (TryClimbOntoLedge()) return;
 
         if (TryStandOnGround()) return;
+
+        if (TryFallFromExhaustion()) return;
 
         if (TryClimbUp()) return;
 
