@@ -2,17 +2,20 @@ public abstract class PlayerState : IPlayerState
 {
     protected readonly PlayerView View;
     protected readonly PlayerModel Model;
+    protected readonly PlayerStamina Stamina;
     protected readonly PlayerStateMachine StateMachine;
     protected readonly PlayerAnimatorController AnimatorController;
 
     protected PlayerState(
         PlayerView playerView,
         PlayerModel playerModel,
+        PlayerStamina playerStamina,
         PlayerStateMachine playerStateMachine,
         PlayerAnimatorController playerAnimatorController)
     {
         View = playerView;
         Model = playerModel;
+        Stamina = playerStamina;
         StateMachine = playerStateMachine;
         AnimatorController = playerAnimatorController;
     }
@@ -25,49 +28,49 @@ public abstract class PlayerState : IPlayerState
     protected void ChangeToIdleState()
     {
         StateMachine.ChangeState(
-            new IdleState(View, Model, StateMachine, AnimatorController)
+            new IdleState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToWalkingState()
     {
         StateMachine.ChangeState(
-            new WalkingState(View, Model, StateMachine, AnimatorController)
+            new WalkingState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToRunningState()
     {
         StateMachine.ChangeState(
-            new RunningState(View, Model, StateMachine, AnimatorController)
+            new RunningState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToJumpingState()
     {
         StateMachine.ChangeState(
-            new JumpingState(View, Model, StateMachine, AnimatorController)
+            new JumpingState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToClimbingIdleState()
     {
         StateMachine.ChangeState(
-            new ClimbingIdleState(View, Model, StateMachine, AnimatorController)
+            new ClimbingIdleState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToClimbingUpState()
     {
         StateMachine.ChangeState(
-            new ClimbingUpState(View, Model, StateMachine, AnimatorController)
+            new ClimbingUpState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
     
     protected void ChangeToClimbingDownState()
     {
         StateMachine.ChangeState(
-            new ClimbingDownState(View, Model, StateMachine, AnimatorController)
+            new ClimbingDownState(View, Model, Stamina, StateMachine, AnimatorController)
         );
     }
 
@@ -99,7 +102,8 @@ public abstract class PlayerState : IPlayerState
     protected bool TryRunning()
     {
         if (View.HorizontalInput != 0
-            && View.IsRunning)
+            && View.IsRunning
+            && Stamina.HasStamina)
         {
             ChangeToRunningState();
             return true;

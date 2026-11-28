@@ -5,6 +5,7 @@ public class PlayerPresenter
     private const float FallAnimationDelay = 0.1f;
 
     private readonly PlayerView _view;
+    private readonly PlayerStamina _stamina;
     private readonly PlayerStateMachine _stateMachine;
     private readonly PlayerAnimatorController _animatorController;
 
@@ -13,16 +14,19 @@ public class PlayerPresenter
     public PlayerPresenter(
         PlayerView view,
         PlayerModel model,
+        PlayerStamina stamina,
         PlayerStateMachine stateMachine,
         PlayerAnimatorController animatorController)
     {
         _view = view;
+        _stamina = stamina;
         _stateMachine = stateMachine;
         _animatorController = animatorController;
 
         IdleState idleState = new(
             view,
             model,
+            stamina,
             stateMachine,
             animatorController);
 

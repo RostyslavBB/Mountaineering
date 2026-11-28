@@ -4,6 +4,7 @@ using UnityEngine;
 public class GameInstaller : MonoInstaller
 {
     [SerializeField] private PlayerView _playerView;
+    [SerializeField] private PlayerStamina _playerStamina;
     [SerializeField] private PlayerAnimatorController _playerAnimatorController;
 
     public override void InstallBindings()
@@ -16,6 +17,10 @@ public class GameInstaller : MonoInstaller
 
         Container.Bind<PlayerView>()
             .FromInstance(_playerView)
+            .AsSingle();
+
+        Container.Bind<PlayerStamina>()
+            .FromInstance(_playerStamina)
             .AsSingle();
 
         Container.Bind<PlayerAnimatorController>()

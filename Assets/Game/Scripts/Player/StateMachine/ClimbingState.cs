@@ -3,9 +3,10 @@ public abstract class ClimbingState : PlayerState
     public ClimbingState(
         PlayerView playerView,
         PlayerModel playerModel,
+        PlayerStamina playerStamina,
         PlayerStateMachine playerStateMachine,
         PlayerAnimatorController playerAnimatorController)
-        : base(playerView, playerModel, playerStateMachine, playerAnimatorController)
+        : base(playerView, playerModel, playerStamina, playerStateMachine, playerAnimatorController)
     {
     }
 

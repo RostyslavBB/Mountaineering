@@ -3,15 +3,17 @@ public class WalkingState : PlayerState
     public WalkingState(
         PlayerView playerView,
         PlayerModel playerModel,
+        PlayerStamina playerStamina,
         PlayerStateMachine playerStateMachine,
         PlayerAnimatorController playerAnimatorController)
-        : base(playerView, playerModel, playerStateMachine, playerAnimatorController)
+        : base(playerView, playerModel, playerStamina, playerStateMachine, playerAnimatorController)
     {
     }
 
     public override void Enter()
     {
         AnimatorController.SetMoveSpeed(1f);
+        AnimatorController.SetRunning(false);
     }
 
     public override void Exit()

@@ -1,11 +1,14 @@
+using UnityEngine;
+
 public class RunningState : PlayerState
 {
     public RunningState(
         PlayerView playerView,
         PlayerModel playerModel,
+        PlayerStamina playerStamina,
         PlayerStateMachine playerStateMachine,
         PlayerAnimatorController playerAnimatorController)
-        : base(playerView, playerModel, playerStateMachine, playerAnimatorController)
+        : base(playerView, playerModel, playerStamina, playerStateMachine, playerAnimatorController)
     {
     }
 
@@ -38,6 +41,16 @@ public class RunningState : PlayerState
 
     public override void FixedUpdate()
     {
+        float staminaCost = 50f * Time.fixedDeltaTime;
+
+        if (!Stamina.TryConsumeStamina(staminaCost))
+        {
+            ChangeToWalkingState();
+            return;
+        }
+
+        Debug.Log(Stamina.CurrentStamina);
+
         View.Move(Model.SprintSpeed);
 
         AnimatorController.SetDirection(View.HorizontalInput);
