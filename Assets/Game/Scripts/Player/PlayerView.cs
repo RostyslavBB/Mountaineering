@@ -8,18 +8,6 @@ public class PlayerView : MonoBehaviour
     [SerializeField] private PlayerClimbing _playerClimbing;
     [SerializeField] private PlayerClimbLimit _playerClimbLimit;
 
-    [SerializeField] private LayerMask _groundLayer;
-
-    [Header("Fall")]
-    [SerializeField] private float _fallGravityMultiplier = 2f;
-    [SerializeField] private float _maxFallSpeed = 20f;
-
-    [Header("Ledge climb")]
-    [SerializeField] private float _wallProbeDistance = 0.6f;
-    [SerializeField] private float _ledgeForwardOffset = 0.5f;
-    [SerializeField] private float _ledgeProbeHeight = 1.5f;
-    [SerializeField] private float _ledgeProbeDepth = 3f;
-
     private PlayerControls _controls;
     private PlayerModel _model;
 
@@ -44,21 +32,30 @@ public class PlayerView : MonoBehaviour
 
     public bool CanClimb => _playerClimbing.CanClimb;
 
-    public float ClimbUpSpeed => 
+    public float ClimbUpSpeed =>
         _playerClimbLimit.CanClimb
         ? _model.ClimbSpeed
         : 0f;
 
-    public float ClimbDownSpeed => 
+    public float ClimbDownSpeed =>
         _playerClimbing.CanClimb
         ? _model.ClimbSpeed
         : 0f;
 
+    public float FallGravityMultiplier => _model.FallGravityMultiplier;
+    public float MaxFallSpeed => _model.MaxFallSpeed;
+    public float WallProbeDistance => _model.WallProbeDistance;
+    public float LedgeForwardOffset => _model.LedgeForwardOffset;
+    public float LedgeProbeHeight => _model.LedgeProbeHeight;
+    public float LedgeProbeDepth => _model.LedgeProbeDepth;
+
+    public Rigidbody2D Rigidbody => _rigidbody;
+    public Transform GroundCheck => _groundCheck;
+
     [Inject]
     public void Construct(
         PlayerControls controls, 
-        PlayerModel model,
-        PlayerAnimatorController playerAnimator)
+        PlayerModel model)
     {
         _controls = controls;
         _model = model;
@@ -66,7 +63,7 @@ public class PlayerView : MonoBehaviour
 
     private void Awake()
     {
-        _defaultGravityScale = _rigidbody.gravityScale;
+        _defaultGravityScale = Rigidbody.gravityScale;
     }
 
     private void Update()
@@ -89,22 +86,21 @@ public class PlayerView : MonoBehaviour
     {
         if (_isClimbing) return;
 
-        Vector2 velocity = _rigidbody.linearVelocity;
+        Vector2 velocity = Rigidbody.linearVelocity;
 
-        // Падаємо швидше, ніж летимо вгору, — стрибок стає «важким», без левітації.
-        _rigidbody.gravityScale = velocity.y < 0f
-            ? _defaultGravityScale * _fallGravityMultiplier
+        Rigidbody.gravityScale = velocity.y < 0f
+            ? _defaultGravityScale * FallGravityMultiplier
             : _defaultGravityScale;
 
-        if (velocity.y < -_maxFallSpeed)
-            _rigidbody.linearVelocity = new Vector2(velocity.x, -_maxFallSpeed);
+        if (velocity.y < -MaxFallSpeed)
+            Rigidbody.linearVelocity = new Vector2(velocity.x, -MaxFallSpeed);
     }
 
     public void SetClimbing(bool isClimbing)
     {
         _isClimbing = isClimbing;
 
-        _rigidbody.gravityScale = isClimbing
+        Rigidbody.gravityScale = isClimbing
             ? 0f
             : _defaultGravityScale;
 
@@ -113,7 +109,7 @@ public class PlayerView : MonoBehaviour
 
     public void Climb(float speed)
     {
-        _rigidbody.linearVelocity = new Vector2(
+        Rigidbody.linearVelocity = new Vector2(
             0f,
             speed
         );
@@ -121,20 +117,19 @@ public class PlayerView : MonoBehaviour
 
     public void StopMovement()
     {
-        _rigidbody.linearVelocity = Vector2.zero;
+        Rigidbody.linearVelocity = Vector2.zero;
     }
 
     public void Move(float speed)
     {
         float horizontalVelocity = _horizontalInput * speed;
 
-        // Не тиснемо в стіну: інакше тертя тримає гравця на ній і він не падає.
         if (IsTouchingWall(_horizontalInput))
             horizontalVelocity = 0f;
 
-        _rigidbody.linearVelocity = new Vector2(
+        Rigidbody.linearVelocity = new Vector2(
             horizontalVelocity,
-            _rigidbody.linearVelocity.y
+            Rigidbody.linearVelocity.y
         );
     }
 
@@ -143,17 +138,17 @@ public class PlayerView : MonoBehaviour
         if (Mathf.Abs(direction) < 0.01f) return false;
 
         ContactFilter2D filter = new();
-        filter.SetLayerMask(_groundLayer);
+        filter.SetLayerMask(_model.GroundLayer);
         filter.useTriggers = false;
 
-        int count = _rigidbody.GetContacts(filter, _contacts);
+        int count = Rigidbody.GetContacts(filter, _contacts);
 
         for (int i = 0; i < count; i++)
         {
             ContactPoint2D contact = _contacts[i];
 
             bool isWall = Mathf.Abs(contact.normal.x) > 0.7f;
-            bool isInMoveDirection = (contact.point.x - _rigidbody.position.x) * direction > 0f;
+            bool isInMoveDirection = (contact.point.x - Rigidbody.position.x) * direction > 0f;
 
             if (isWall && isInMoveDirection) return true;
         }
@@ -163,37 +158,35 @@ public class PlayerView : MonoBehaviour
 
     public void Jump(float force)
     {
-        _rigidbody.linearVelocity = new Vector2(
-            _rigidbody.linearVelocity.x,
+        Rigidbody.linearVelocity = new Vector2(
+            Rigidbody.linearVelocity.x,
             force
         );
     }
 
-    // Переносить гравця на верх блоку, якщо він доліз до краю стіни.
     public bool TryClimbOntoLedge()
     {
         float direction = GetWallDirection();
 
         Vector2 origin = new(
-            _rigidbody.position.x + direction * _ledgeForwardOffset,
-            _playerClimbLimit.transform.position.y + _ledgeProbeHeight
+            Rigidbody.position.x + direction * LedgeForwardOffset,
+            _playerClimbLimit.transform.position.y + LedgeProbeHeight
         );
 
         RaycastHit2D hit = Physics2D.Raycast(
             origin,
             Vector2.down,
-            _ledgeProbeDepth,
-            _groundLayer
+            LedgeProbeDepth,
+            _model.GroundLayer
         );
 
-        // distance == 0 означає, що промінь стартував усередині блоку — там не стати
         if (!hit || hit.distance <= 0f) return false;
 
-        float feetOffset = _rigidbody.position.y - _groundCheck.position.y;
+        float feetOffset = Rigidbody.position.y - GroundCheck.position.y;
 
         Vector2 target = new(origin.x, hit.point.y + feetOffset + 0.02f);
 
-        _rigidbody.position = target;
+        Rigidbody.position = target;
         transform.position = target;
 
         StopMovement();
@@ -205,8 +198,14 @@ public class PlayerView : MonoBehaviour
     {
         Vector2 center = _playerClimbing.transform.position;
 
-        bool wallRight = Physics2D.OverlapPoint(center + Vector2.right * _wallProbeDistance, _groundLayer);
-        bool wallLeft = Physics2D.OverlapPoint(center + Vector2.left * _wallProbeDistance, _groundLayer);
+        bool wallRight = Physics2D.OverlapPoint(
+            center + Vector2.right * WallProbeDistance, 
+            _model.GroundLayer
+            );
+        bool wallLeft = Physics2D.OverlapPoint(
+            center + Vector2.left * WallProbeDistance, 
+            _model.GroundLayer
+            );
 
         if (wallRight && !wallLeft) return 1f;
         if (wallLeft && !wallRight) return -1f;
@@ -224,9 +223,9 @@ public class PlayerView : MonoBehaviour
     
     public bool IsGrounded =>
         Physics2D.OverlapCircle(
-            _groundCheck.position,
+            GroundCheck.position,
             _model.GroundCheckRadius,
-            _groundLayer
+            _model.GroundLayer
         );
 
     private void OnEnable()

@@ -17,3 +17,40 @@ MonoBehaviour:
   <JumpForce>k__BackingField: 10
   <ClimbSpeed>k__BackingField: 4
   <GroundCheckRadius>k__BackingField: 0.15
+  <MaxStamina>k__BackingField: 100
+  <RunCostStamina>k__BackingField: 20
+  <JumpCostStamina>k__BackingField: 15
+  <ClimbUpCostStamina>k__BackingField: 12
+  <ClimbHoldCostStamina>k__BackingField: 6
+  <ClimbDownCostStamina>k__BackingField: 4
+  <IdleRegenStamina>k__BackingField: 30
+  <WalkRegenStamina>k__BackingField: 15
+  <RegenDelayStamina>k__BackingField: 0.6
+  <ExhaustedMoveMultiplierStamina>k__BackingField: 0.7
+  <RecoverThresholdStamina>k__BackingField: 0.35
+  <MaxHealth>k__BackingField: 100
+  <MinFallHeight>k__BackingField: 3
+  <DamagePerMeter>k__BackingField: 10
+  <GroundCheckDistance>k__BackingField: 0.2
+  <GroundLayer>k__BackingField:
+    serializedVersion: 2
+    m_Bits: 64
+  <FallAnimationDelay>k__BackingField: 0.1
+  <FallGravityMultiplier>k__BackingField: 2
+  <MaxFallSpeed>k__BackingField: 20
+  <WallProbeDistance>k__BackingField: 0.6
+  <LedgeForwardOffset>k__BackingField: 0.5
+  <LedgeProbeHeight>k__BackingField: 1.5
+  <LedgeProbeDepth>k__BackingField: 3
+  <MoveSpeedAnim>k__BackingField: MoveSpeed
+  <ClimbYAnim>k__BackingField: ClimbY
+  <IsRunningAnim>k__BackingField: IsRunning
+  <IsGroundedAnim>k__BackingField: IsGrounded
+  <IsJumpingAnim>k__BackingField: IsJumping
+  <IsClimbingAnim>k__BackingField: IsClimbing
+  <IdleAnimSpeed>k__BackingField: IdleAnimSpeed
+  <WalkAnimSpeed>k__BackingField: WalkAnimSpeed
+  <ExhaustedIdleSpeedAnim>k__BackingField: 1.8
+  <ExhaustedWalkSpeedAnim>k__BackingField: 0.7
+  <ExhaustedTintAnim>k__BackingField: {r: 1, g: 0.2, b: 0.2, a: 0}
+  <TintPulseSpeedAnim>k__BackingField: 6

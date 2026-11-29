@@ -1,10 +1,9 @@
 public class PlayerPresenter
 {
-    // Скільки часу гравець має бути в повітрі, перш ніж увімкнеться анімація падіння.
-    // Прибирає мигання на нерівностях і схилах.
-    private const float FallAnimationDelay = 0.1f;
-
     private readonly PlayerView _view;
+    private readonly PlayerModel _model;
+    private readonly PlayerHealth _health;
+    private readonly PlayerDeath _death;
     private readonly PlayerStamina _stamina;
     private readonly PlayerStateMachine _stateMachine;
     private readonly PlayerAnimatorController _animatorController;
@@ -14,11 +13,16 @@ public class PlayerPresenter
     public PlayerPresenter(
         PlayerView view,
         PlayerModel model,
+        PlayerDeath death,
+        PlayerHealth health,
         PlayerStamina stamina,
         PlayerStateMachine stateMachine,
         PlayerAnimatorController animatorController)
     {
         _view = view;
+        _model = model;
+        _death = death;
+        _health = health;
         _stamina = stamina;
         _stateMachine = stateMachine;
         _animatorController = animatorController;
@@ -35,11 +39,21 @@ public class PlayerPresenter
 
     public void Update()
     {
+        _death.Update();
+
+        if (_death.IsDead) return;
+
         _stateMachine.Update();
 
         UpdateGroundedAnimation();
 
         UpdateStamina();
+
+        _health.UpdateFallDamage(
+            _view.GroundCheck,
+            _view.GroundCheck.transform.position.y,
+            _view.Rigidbody.linearVelocity.y
+        );
     }
 
     public void FixedUpdate()
@@ -53,11 +67,11 @@ public class PlayerPresenter
             ? 0f
             : _airTime + UnityEngine.Time.deltaTime;
 
-        _animatorController.SetGrounded(_airTime < FallAnimationDelay);
+       
+        _animatorController.SetGrounded(_airTime < _model.FallAnimationDelay);
+
     }
 
-    // Стаміна відновлюється лише на землі, коли гравець стоїть або йде.
-    // Біг, стрибок і стіна її тільки витрачають.
     private void UpdateStamina()
     {
         if (_view.IsGrounded)
